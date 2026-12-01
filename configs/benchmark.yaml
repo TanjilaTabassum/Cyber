@@ -1,0 +1,44 @@
+# Main benchmark on SUMO traces. Fill in the open items marked TODO before
+# the first real run, and keep this file under version control: it is the
+# record of every setting reported in the paper.
+seeds: 10
+scenario:
+  source: sumo
+  fcd: scenario/out/fcd_p1_seed{seed}.xml   # density sweep: one config per period
+  step_s: 1.0
+rsu:
+  spacing_m: 500        # TODO: justify from deployment guidance or literature
+  radius_m: 300         # TODO: justify from DSRC/C-V2X range used in Veins
+window_s: 60
+accounting:
+  delta: 1.0e-5         # TODO: set below 1 / number of vehicles in the scenario
+pseudonym:
+  rotation_s: [30, 60, 120, 300, 600]
+  silent_s: [0, 5, 10]
+attacks:
+  membership_trials: 500
+  linker_coverage: [0.1, 0.25, 0.5, 1.0]   # adversary strength: share of RSU cells overheard
+  gate_m: [25, 50, 100]
+  max_gap_s: 15
+schemes:
+  - name: baseline
+  - name: central_dp
+    params:
+      noise_multiplier: [0.5, 1.0, 2.0, 4.0, 8.0]
+      vmax: 40           # m/s clipping bound; TODO: check against the scenario's speed limits
+  - name: secagg
+    params:
+      scale: 100
+      threshold_frac: 0.5
+      dropout: [0.0, 0.1, 0.3]
+      min_clients: 3
+  - name: smart
+    params:
+      slices: 3          # He et al. (2007) default J; TODO: confirm in the paper
+      range_m: 300
+      link_compromise: [0.0, 0.05, 0.1, 0.2]
+      loss: [0.0, 0.05, 0.1]
+      max_retx: 3
+# Open slots, added after screening and the PyTorch module:
+#  - name: local_dp   (published scheme chosen from the screened literature)
+#  - name: fl_dp      (federated GRU with DP-SGD)
